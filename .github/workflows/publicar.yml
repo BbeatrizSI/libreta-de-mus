@@ -26,6 +26,10 @@ jobs:
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
+          # Un nombre por intento: si se relanza la ejecución, no choca con el anterior.
+          name: github-pages-${{ github.run_attempt }}
           path: dist
       - id: pages
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
