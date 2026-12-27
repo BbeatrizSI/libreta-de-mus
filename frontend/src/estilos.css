@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Bitter";
+  src: url("/bitter.woff") format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@theme {
+  --color-tapete: #1d5c45;
+  --color-tapete-hondo: #134232;
+  --color-tapete-claro: #dcebe3;
+  --color-tinta: #17211c;
+  --color-lapiz: #4d5b54;
+  --color-raya: #c9d3cd;
+  --color-oro: #f5b829;
+  --color-oro-claro: #fdecc0;
+  --color-copa: #b92f22;
+  --font-carta: "Bitter", Georgia, serif;
+}
+
+@layer base {
+  html { font-size: 118.75%; -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--color-tapete);
+    color: var(--color-tinta);
+    line-height: 1.4;
+    overscroll-behavior-y: none;
+  }
+  button { touch-action: manipulation; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-oro); outline-offset: 3px; }
+  .bg-white :focus-visible, dialog :focus-visible { outline-color: var(--color-tapete); }
+  dialog::backdrop { background: rgb(10 30 22 / 0.65); }
+}
+
+@layer components {
+  .onda { animation: onda 1.8s ease-out infinite; }
+  .onda-2 { animation-delay: 0.9s; }
+}
+@keyframes onda {
+  from { transform: scale(1); opacity: 0.6; }
+  to { transform: scale(1.5); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .onda { animation: none; transform: scale(1.12); opacity: 0.35; }
+  .onda-2 { display: none; }
+}

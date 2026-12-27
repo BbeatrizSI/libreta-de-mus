@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: libreta-de-mus
+    runtime: docker
+    region: frankfurt
+    plan: starter # el gratuito no admite disco: se perderían las partidas
+    healthCheckPath: /
+    envVars:
+      - key: MUS_CLAVE
+        generateValue: true
+    disk:
+      name: datos
+      mountPath: /datos
+      sizeGB: 1
