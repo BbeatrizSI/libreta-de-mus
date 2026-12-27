@@ -23,7 +23,7 @@ function App({ inicial }: { inicial: Libreta }) {
   const completa = lista(libreta);
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-lg flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
+    <main className="mx-auto flex min-h-dvh max-w-lg flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[calc(107px+env(safe-area-inset-bottom))]">
       {pagina !== "ajustes" && (
         <div className="flex items-center justify-between text-white">
           <span className="font-carta font-bold">Libreta de mus</span>

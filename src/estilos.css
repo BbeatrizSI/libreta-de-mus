@@ -37,6 +37,13 @@
 }
 
 @layer components {
+  /* Ocupa lo que deja libre el resto de la pantalla de inicio, para que quepa entera sin desplazarse. */
+  .boton-hablar {
+    --lado: clamp(125px, 100dvh - 292px - 9rem - env(safe-area-inset-top) - env(safe-area-inset-bottom), 247px);
+    width: var(--lado);
+    height: var(--lado);
+  }
+  .boton-hablar svg { width: calc(var(--lado) * 0.4) !important; height: calc(var(--lado) * 0.4) !important; }
   .onda { animation: onda 1.8s ease-out infinite; }
   .onda-2 { animation-delay: 0.9s; }
 }

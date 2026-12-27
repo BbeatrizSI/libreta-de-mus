@@ -99,10 +99,10 @@ export function Apuntar({ libreta, alGuardar, verEstadisticas }: {
 
   if (voz.escuchando)
     return (
-      <div className="flex flex-1 flex-col items-center gap-4 pt-1 text-white">
+      <div className="flex flex-1 flex-col items-center gap-3 text-white">
         <h1 className="font-carta text-3xl font-bold">Te escucho…</h1>
         <button type="button" aria-label="Ya está" onClick={() => entender(voz.parar())}
-          className="relative my-5 grid size-32 [@media(max-height:700px)]:my-3 [@media(max-height:700px)]:size-24 place-items-center rounded-full bg-copa">
+          className="relative my-5 grid size-32 [@media(max-height:700px)]:my-2 [@media(max-height:700px)]:size-24 place-items-center rounded-full bg-copa">
           <span className="onda absolute inset-0 rounded-full bg-copa" />
           <span className="onda onda-2 absolute inset-0 rounded-full bg-copa" />
           <span className="relative"><Micro /></span>
@@ -200,17 +200,17 @@ export function Apuntar({ libreta, alGuardar, verEstadisticas }: {
   const activos = jugadores.filter((j) => j.activo && !j.soy_yo).map((j) => j.nombre);
   const [x = "Paco", y = "Luis", z = "Manolo"] = activos;
   return (
-    <div className="flex flex-1 flex-col items-center gap-5 pt-2 text-white">
+    <div className="flex flex-1 flex-col items-center gap-3 text-white">
       <h1 className="text-center font-carta text-3xl font-bold">¿Cómo ha ido hoy?</h1>
       <button type="button" onClick={() => (hayVoz ? hablar() : poner({ paso: "escribir" }))}
-        className="mt-2 grid size-52 [@media(max-height:700px)]:size-44 place-items-center content-center gap-1 rounded-full bg-oro text-tinta shadow-[0_8px_0_#b9830a] active:translate-y-1 active:shadow-[0_4px_0_#b9830a]">
+        className="boton-hablar grid place-items-center content-center gap-1 rounded-full bg-oro text-tinta shadow-[0_8px_0_#b9830a] active:translate-y-1 active:shadow-[0_4px_0_#b9830a]">
         <Micro />
         <span className="font-carta text-2xl font-bold">{hayVoz ? "Hablar" : "Contarlo"}</span>
       </button>
       {error && <div className="w-full pt-2"><Aviso>{error}</Aviso></div>}
-      <div className="mt-3 w-full text-center text-lg">
+      <div className="mt-2 w-full text-center">
         <p className="font-bold">Por ejemplo:</p>
-        <p>«Con {x} contra {y} y {z}. La primera la hemos ganado 3 a 2 y la segunda la hemos perdido 4 a 0.»</p>
+        <p>«Con {x} contra {y} y {z}. Ganamos la primera 3 a 2 y perdimos la segunda 4 a 0.»</p>
       </div>
       <div className="mt-auto grid w-full grid-cols-2 gap-3">
         <Boton tono="tapete" onClick={() => { setError(""); poner({ paso: "escribir" }); }}>Escribirlo</Boton>
@@ -219,7 +219,7 @@ export function Apuntar({ libreta, alGuardar, verEstadisticas }: {
           const p = vacia();
           p.a[0]!.id = jugadores.find((j) => j.soy_yo)?.id ?? null;
           poner({ paso: "revisar", texto: "", partidas: [p] });
-        }}>Rellenarlo a mano</Boton>
+        }}>A mano</Boton>
       </div>
     </div>
   );

@@ -22,6 +22,9 @@ function leer(texto: string) {
 
 // Antonio lleva la libreta. Si alguna frase se entiende mal, añádela aquí y ajusta las reglas.
 const FRASES: [string, string[]][] = [
+  // la que sale de ejemplo en la pantalla de inicio
+  ["Con Paco contra Luis y Manolo. Ganamos la primera 3 a 2 y perdimos la segunda 4 a 0.",
+    ["Antonio+Paco vs Luis+Manolo 3-2 a", "Antonio+Paco vs Luis+Manolo 0-4 b"]],
   ["hoy hemos jugado 2 partidas, Antonio con Paco contra Luis y Manolo la primera y hemos ganado 3 a 2 la primera y perdido 4-0 la segunda",
     ["Antonio+Paco vs Luis+Manolo 3-2 a", "Antonio+Paco vs Luis+Manolo 0-4 b"]],
   ["hoy he jugado con Paco contra Luis y Manolo y hemos ganado tres a dos",
