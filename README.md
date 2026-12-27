@@ -3,17 +3,12 @@
 PWA para apuntar partidas de mus hablando y consultar las estadísticas.
 React + TypeScript + Tailwind, sin servidor: las partidas se guardan en el propio móvil.
 
-## Publicarla (Cloudflare Pages, plan gratuito)
+## Publicación
 
-Crea un proyecto de **Pages** conectado a este repositorio, con:
+Se publica sola en GitHub Pages con cada cambio en `main`
+(`.github/workflows/publicar.yml`), si las pruebas pasan:
 
-| | |
-|---|---|
-| Comando de compilación | `npm run build` |
-| Directorio de salida | `dist` |
-
-Cada cambio en `main` se publica solo. Vale cualquier otro alojamiento de páginas
-estáticas con `https` (sin `https` el navegador no deja usar el micrófono).
+<https://bbeatrizsi.github.io/libreta-de-mus/>
 
 **No cambies de dirección después:** los datos van unidos a ella. Si hay que
 cambiarla, envía antes una copia y ábrela en la nueva.

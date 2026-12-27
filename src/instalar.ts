@@ -16,7 +16,7 @@ window.addEventListener("beforeinstallprompt", (e) => {
 });
 window.addEventListener("appinstalled", () => { evento = null; avisar(); });
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
 
 const instalada = () => matchMedia("(display-mode: standalone)").matches;
 const esIphone = /iPhone|iPad/.test(navigator.userAgent);

@@ -1,6 +1,6 @@
 // Hace que la app abra sin cobertura. Siempre intenta primero la red; si falla, usa la última copia.
-const COPIA = "mus-2";
-const BASE = ["/", "/app.js", "/app.css", "/bitter.woff", "/icono-192.png", "/manifest.webmanifest"];
+const COPIA = "mus-3";
+const BASE = ["./", "./app.js", "./app.css", "./bitter.woff", "./icono-192.png", "./manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(COPIA).then((c) => c.addAll(BASE)).then(() => self.skipWaiting()));
@@ -9,7 +9,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((ks) => Promise.all(ks.filter((k) => k !== COPIA).map((k) => caches.delete(k))))
+      .then((ks) => Promise.all(ks.filter((k) => k.startsWith("mus-") && k !== COPIA).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -18,7 +18,7 @@ self.addEventListener("fetch", (e) => {
   const { request } = e;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== location.origin) return;
-  e.respondWith(responder(e, request.mode === "navigate" ? "/" : request));
+  e.respondWith(responder(e, request.mode === "navigate" ? "./" : request));
 });
 
 async function responder(e, clave) {

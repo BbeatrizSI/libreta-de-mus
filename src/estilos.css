@@ -2,7 +2,7 @@
 
 @font-face {
   font-family: "Bitter";
-  src: url("/bitter.woff") format("woff");
+  src: url("./bitter.woff") format("woff");
   font-weight: 700;
   font-display: swap;
 }
