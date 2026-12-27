@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RecordarCopia } from "./Copia";
 import { EditorPartida } from "./EditorPartida";
 import { interpretar } from "./interprete";
@@ -17,6 +17,10 @@ interface Estado {
 const nuevo = (): Estado => ({
   paso: "inicio", texto: "", fecha: hoy(), partidas: [],
 });
+
+// El acceso directo «Hablar» abre la app con ?hablar. Solo cuenta una vez.
+let abrirHablando = new URLSearchParams(location.search).has("hablar");
+if (abrirHablando) history.replaceState(null, "", location.pathname);
 
 // Lo que está a medias sobrevive a cerrar la app.
 const LUGAR = "mus-a-medias";
@@ -45,7 +49,18 @@ export function Apuntar({ libreta, alGuardar, verEstadisticas }: {
   const [e, setE] = useState(recuperar);
   const [error, setError] = useState("");
   const poner = (c: Partial<Estado>) => setE((x) => ({ ...x, ...c }));
-  const voz = useVoz(setError);
+  const solo = useRef(false); // el micrófono se ha abierto sin pulsar «Hablar»
+  const voz = useVoz((m) => setError(solo.current ? "Pulsa «Hablar» para empezar." : m));
+
+  useEffect(() => {
+    const hacerlo = abrirHablando && hayVoz;
+    abrirHablando = false;
+    // Si había algo a medias, se enseña eso en vez de borrarlo.
+    if (hacerlo && e.paso === "inicio") {
+      solo.current = true;
+      voz.empezar();
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -72,6 +87,7 @@ export function Apuntar({ libreta, alGuardar, verEstadisticas }: {
   }
 
   function hablar() {
+    solo.current = false;
     setError("");
     setE(nuevo());
     voz.empezar();

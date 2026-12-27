@@ -5,6 +5,15 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "launch_handler": { "client_mode": "navigate-existing" },
+  "shortcuts": [
+    {
+      "name": "Hablar",
+      "description": "Apuntar una partida hablando",
+      "url": "./?hablar",
+      "icons": [{ "src": "./icono-hablar.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
   "background_color": "#1d5c45",
   "theme_color": "#1d5c45",
   "icons": [

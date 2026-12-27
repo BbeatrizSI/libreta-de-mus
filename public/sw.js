@@ -1,5 +1,5 @@
 // Hace que la app abra sin cobertura. Siempre intenta primero la red; si falla, usa la última copia.
-const COPIA = "mus-3";
+const COPIA = "mus-4";
 const BASE = ["./", "./app.js", "./app.css", "./bitter.woff", "./icono-192.png", "./manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {

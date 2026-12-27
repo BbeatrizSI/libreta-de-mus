@@ -16,6 +16,8 @@ cambiarla, envía antes una copia y ábrela en la nueva.
 ## Instalarla
 
 - **Android:** Ajustes → Instalar en este móvil.
+  Para un icono que abra ya escuchando: mantén pulsado el icono de la app y arrastra
+  «Hablar» a la pantalla de inicio.
 - **iPhone:** en Safari, Compartir → «Añadir a pantalla de inicio». Instálala antes de
   apuntar nada: el icono y Safari pueden guardar los datos por separado.
 
