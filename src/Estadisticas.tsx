@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { EditorPartida } from "./EditorPartida";
+import { calcular } from "./calculos";
+import { borrarPartida, corregirPartida, recientes } from "./libreta";
 import { Aviso, Boton, Opciones, Panel } from "./piezas";
-import type { Borrador, Estadisticas as Datos, FichaJugador, Jugador, Partida } from "./tipos";
-import { aBorrador, aEnvio, api, falta, fechaBonita, hoy, iso, mensaje, otro, veces } from "./util";
+import type { Borrador, FichaJugador, Libreta, Partida } from "./tipos";
+import { aBorrador, falta, fechaBonita, hoy, iso, mensaje, otro, veces } from "./util";
 
 type Periodo = "siempre" | "anio" | "mes";
 type Vista = "jugadores" | "parejas" | "partidas";
@@ -67,23 +69,23 @@ function Ficha({ f, cerrar }: { f: FichaJugador; cerrar: () => void }) {
   );
 }
 
-function Corregir({ partida, jugadores, cerrar, hecho }: {
-  partida: Partida; jugadores: Jugador[]; cerrar: () => void; hecho: () => void;
-}) {
+interface Props {
+  libreta: Libreta;
+  cambiar: (l: Libreta) => void;
+}
+
+function Corregir({ partida, libreta, cambiar, cerrar }: Props & { partida: Partida; cerrar: () => void }) {
   const [b, setB] = useState<Borrador>(() => aBorrador(partida));
   const [fecha, setFecha] = useState(partida.fecha);
   const [borrar, setBorrar] = useState(false);
   const [error, setError] = useState("");
-  const [ocupado, setOcupado] = useState(false);
 
-  async function mandar(metodo: "PUT" | "DELETE") {
-    setOcupado(true);
+  function hacer(nueva: () => Libreta) {
     try {
-      await api(metodo, `partidas/${partida.id}`, metodo === "PUT" ? { ...aEnvio(b), fecha } : undefined);
-      hecho();
+      cambiar(nueva());
+      cerrar();
     } catch (x) {
       setError(mensaje(x));
-      setOcupado(false);
     }
   }
 
@@ -94,14 +96,14 @@ function Corregir({ partida, jugadores, cerrar, hecho }: {
         <input type="date" value={fecha} max={hoy()} onChange={(x) => x.target.value && setFecha(x.target.value)}
           className="min-h-11 text-tapete" />
       </label>
-      <EditorPartida partida={b} jugadores={jugadores} cambiar={setB} />
+      <EditorPartida partida={b} jugadores={libreta.jugadores} cambiar={setB} />
       <div className="mt-4 space-y-3">
         {error && <Aviso>{error}</Aviso>}
-        <Boton disabled={ocupado || falta(b) !== null} onClick={() => mandar("PUT")}>{falta(b) ?? "Guardar cambios"}</Boton>
+        <Boton disabled={falta(b) !== null} onClick={() => hacer(() => corregirPartida(libreta, partida.id, fecha, b))}>{falta(b) ?? "Guardar cambios"}</Boton>
         {borrar ? (
           <div className="grid grid-cols-2 gap-3">
             <Boton tono="claro" onClick={() => setBorrar(false)}>No borrar</Boton>
-            <Boton tono="rojo" disabled={ocupado} onClick={() => mandar("DELETE")}>Sí, borrarla</Boton>
+            <Boton tono="rojo" onClick={() => hacer(() => borrarPartida(libreta, partida.id))}>Sí, borrarla</Boton>
           </div>
         ) : (
           <Boton tono="claro" className="text-copa!" onClick={() => setBorrar(true)}>Borrar partida</Boton>
@@ -111,30 +113,20 @@ function Corregir({ partida, jugadores, cerrar, hecho }: {
   );
 }
 
-export function Estadisticas({ jugadores, apuntar }: { jugadores: Jugador[]; apuntar: () => void }) {
+export function Estadisticas({ libreta, cambiar, apuntar }: Props & { apuntar: () => void }) {
   const [periodo, setPeriodo] = useState<Periodo>("siempre");
   const [vista, setVista] = useState<Vista>("jugadores");
   const [orden, setOrden] = useState<"ganadas" | "jugadas">("ganadas");
-  const [datos, setDatos] = useState<{ e: Datos; p: Partida[] } | null>(null);
-  const [error, setError] = useState("");
   const [ficha, setFicha] = useState<FichaJugador | null>(null);
   const [corregir, setCorregir] = useState<Partida | null>(null);
 
-  const cargar = useCallback(async () => {
-    const q = `?desde=${desde(periodo)}`;
-    const [e, p] = await Promise.all([api<Datos>("GET", "estadisticas" + q), api<Partida[]>("GET", "partidas" + q)]);
-    return { e, p };
-  }, [periodo]);
+  const { e, p, nombre } = useMemo(() => {
+    const nombres = new Map(libreta.jugadores.map((j) => [j.id, j.nombre]));
+    const nombre = (id: string) => nombres.get(id) ?? "?";
+    const p = recientes(libreta, desde(periodo));
+    return { p, nombre, e: calcular(p, nombre) };
+  }, [libreta, periodo]);
 
-  const recargar = useCallback(() => {
-    let vigente = true;
-    setError("");
-    cargar().then((d) => vigente && setDatos(d), (x) => vigente && setError(mensaje(x)));
-    return () => { vigente = false; };
-  }, [cargar]);
-  useEffect(recargar, [recargar]);
-
-  const nombre = (id: number) => jugadores.find((j) => j.id === id)?.nombre ?? "?";
   const cabecera = (
     <>
       <h1 className="font-carta text-3xl font-bold text-white">Estadísticas</h1>
@@ -143,16 +135,6 @@ export function Estadisticas({ jugadores, apuntar }: { jugadores: Jugador[]; apu
     </>
   );
 
-  if (!datos)
-    return (
-      <div className="space-y-4">
-        {cabecera}
-        {error ? <><Aviso>{error}</Aviso><Boton tono="oro" onClick={recargar}>Reintentar</Boton></>
-          : <p role="status" className="text-white">Cargando…</p>}
-      </div>
-    );
-
-  const { e, p } = datos;
   if (!e.total)
     return (
       <div className="space-y-4">
@@ -180,7 +162,6 @@ export function Estadisticas({ jugadores, apuntar }: { jugadores: Jugador[]; apu
   return (
     <div className="space-y-4">
       {cabecera}
-      {error && <Aviso>{error}</Aviso>}
       <p className="text-xl text-white">
         <b>{veces(e.total, "partida", "partidas")}</b> en <b>{veces(e.dias, "día", "días")}</b>
       </p>
@@ -270,8 +251,7 @@ export function Estadisticas({ jugadores, apuntar }: { jugadores: Jugador[]; apu
 
       {ficha && <Ficha f={ficha} cerrar={() => setFicha(null)} />}
       {corregir && (
-        <Corregir partida={corregir} jugadores={jugadores} cerrar={() => setCorregir(null)}
-          hecho={() => { setCorregir(null); recargar(); }} />
+        <Corregir partida={corregir} libreta={libreta} cambiar={cambiar} cerrar={() => setCorregir(null)} />
       )}
     </div>
   );
