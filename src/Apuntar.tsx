@@ -110,7 +110,7 @@ export function Apuntar({ libreta, alGuardar, verEstadisticas }: {
         <p aria-live="polite" className="w-full text-center text-xl">
           {voz.texto || <span className="opacity-80">Di con quién, contra quién y cómo quedasteis.</span>}
         </p>
-        <div className="mt-auto w-full space-y-3">
+        <div className="sticky bottom-[calc(100px+env(safe-area-inset-bottom))] mt-auto w-full space-y-3 bg-tapete pt-3">
           <Boton tono="oro" className="min-h-16 text-xl" onClick={() => entender(voz.parar())}>Ya está</Boton>
           <Boton tono="tapete" onClick={voz.parar}>Cancelar</Boton>
         </div>

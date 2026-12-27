@@ -8,6 +8,8 @@
 }
 
 @theme {
+  /* Fijo: con la letra más pequeña, los botones siguen igual de fáciles de acertar. */
+  --spacing: 4.75px;
   --color-tapete: #1d5c45;
   --color-tapete-hondo: #134232;
   --color-tapete-claro: #dcebe3;
@@ -21,7 +23,7 @@
 }
 
 @layer base {
-  html { font-size: 118.75%; -webkit-text-size-adjust: 100%; }
+  html { font-size: 118.75%; /* letra.ts lo cambia */ -webkit-text-size-adjust: 100%; }
   body {
     background: var(--color-tapete);
     color: var(--color-tinta);

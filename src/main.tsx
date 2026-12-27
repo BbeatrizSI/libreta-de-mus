@@ -4,6 +4,7 @@ import { Ajustes } from "./Ajustes";
 import { contarSinCopia, escribir, leer, sinCopia } from "./almacen";
 import { Apuntar } from "./Apuntar";
 import { Estadisticas } from "./Estadisticas";
+import { leerLetra, ponerLetra } from "./letra";
 import { apuntar } from "./libreta";
 import type { Libreta } from "./tipos";
 
@@ -61,6 +62,8 @@ function App({ inicial }: { inicial: Libreta }) {
     </main>
   );
 }
+
+ponerLetra(leerLetra());
 
 const raiz = createRoot(document.getElementById("app")!);
 try {

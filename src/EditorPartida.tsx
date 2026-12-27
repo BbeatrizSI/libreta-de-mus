@@ -63,7 +63,7 @@ export function EditorPartida({ partida, jugadores, cambiar }: Props) {
         </div>
         <div className="mt-2 flex items-center justify-between gap-1">
           <button type="button" aria-pressed={ganan} aria-label={`Ganan ${quienes}`} onClick={() => gana(lado)}
-            className={`min-h-11 rounded-lg px-2 text-sm font-bold ${
+            className={`min-h-11 rounded-lg px-1 text-sm font-bold ${
               ganan ? "bg-oro text-tinta" : "border-2 border-raya bg-white text-lapiz"}`}>
             {ganan ? "Ganaron" : "¿Ganaron?"}
           </button>

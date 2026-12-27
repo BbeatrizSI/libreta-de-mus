@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { AbrirCopia, BotonEnviar } from "./Copia";
 import { useInstalar } from "./instalar";
+import { TAMANOS, leerLetra, ponerLetra, type Tamano } from "./letra";
 import { anadirJugador, cambiarJugador, llevaLaLibreta, quitarJugador } from "./libreta";
-import { Aviso, Boton, Panel } from "./piezas";
+import { Aviso, Boton, Opciones, Panel } from "./piezas";
 import type { Jugador, Libreta } from "./tipos";
 import { mensaje } from "./util";
 
@@ -17,6 +18,7 @@ interface Props {
 export function Ajustes({ libreta, cambiar, volver, alAbrirCopia }: Props) {
   const [nombre, setNombre] = useState("");
   const [error, setError] = useState("");
+  const [letra, setLetra] = useState(leerLetra);
   const [abierto, setAbierto] = useState<string | null>(null);
   const { pedir, explicarIphone } = useInstalar();
   const activos = libreta.jugadores.filter((j) => j.activo);
@@ -75,6 +77,11 @@ export function Ajustes({ libreta, cambiar, volver, alAbrirCopia }: Props) {
         </div>
       )}
       {volver && <Boton tono="oro" onClick={volver}>Listo</Boton>}
+      <section className="space-y-3 rounded-2xl bg-white p-4">
+        <h2 className="font-carta text-xl font-bold">Tamaño de letra</h2>
+        <Opciones nombre="Tamaño de letra" valor={letra} opciones={TAMANOS.map((t): [Tamano, string] => [t.id, t.nombre])}
+          cambiar={(t) => { ponerLetra(t); setLetra(t); }} />
+      </section>
       <section className="space-y-3 rounded-2xl bg-white p-4">
         <h2 className="font-carta text-xl font-bold">Copia de los datos</h2>
         {libreta.partidas.length > 0 ? (
