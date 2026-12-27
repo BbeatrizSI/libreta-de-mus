@@ -1,7 +1,7 @@
 export type Lado = "a" | "b";
 
 export interface Jugador {
-  id: number;
+  id: string;
   nombre: string;
   soy_yo: boolean;
   activo: boolean;
@@ -10,7 +10,7 @@ export interface Jugador {
 
 /** Un sitio en la mesa. `oido` es lo que entendió el teléfono cuando no coincide con un nombre. */
 export interface Hueco {
-  id: number | null;
+  id: string | null;
   oido: string | null;
 }
 
@@ -23,10 +23,10 @@ export interface Borrador {
 }
 
 export interface Partida {
-  id: number;
+  id: string;
   fecha: string;
-  a: number[];
-  b: number[];
+  a: string[];
+  b: string[];
   puntos_a: number | null;
   puntos_b: number | null;
   ganador: Lado;
@@ -39,15 +39,15 @@ interface Cuenta {
 }
 
 export interface FichaJugador extends Cuenta {
-  id: number;
+  id: string;
   nombre: string;
   racha: number;
   dias: { fecha: string; jugadas: number; ganadas: number }[];
-  companeros: (Cuenta & { id: number; nombre: string })[];
+  companeros: (Cuenta & { id: string; nombre: string })[];
 }
 
 export interface Pareja extends Cuenta {
-  ids: number[];
+  ids: string[];
   nombres: string[];
   ultima: string;
 }
@@ -57,4 +57,10 @@ export interface Estadisticas {
   dias: number;
   jugadores: FichaJugador[];
   parejas: Pareja[];
+}
+
+/** Todo lo que guarda la app. Es también lo que va dentro de una copia. */
+export interface Libreta {
+  jugadores: Jugador[];
+  partidas: Partida[]; // en el orden en que se apuntaron
 }

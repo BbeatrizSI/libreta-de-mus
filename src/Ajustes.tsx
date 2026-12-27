@@ -1,28 +1,31 @@
 import { useState } from "react";
-import { Aviso, Boton, Panel } from "./piezas";
+import { AbrirCopia, BotonEnviar } from "./Copia";
 import { useInstalar } from "./instalar";
-import type { Jugador } from "./tipos";
-import { api, mensaje } from "./util";
+import { anadirJugador, cambiarJugador, llevaLaLibreta, quitarJugador } from "./libreta";
+import { Aviso, Boton, Panel } from "./piezas";
+import type { Jugador, Libreta } from "./tipos";
+import { mensaje } from "./util";
 
 interface Props {
-  jugadores: Jugador[];
-  alCambiar: (j: Jugador[]) => void;
+  libreta: Libreta;
+  cambiar: (l: Libreta) => void;
   /** Sin definir mientras falte gente por poner la primera vez. */
   volver?: () => void;
+  alAbrirCopia: (l: Libreta) => void;
 }
 
-export function Jugadores({ jugadores, alCambiar, volver }: Props) {
+export function Ajustes({ libreta, cambiar, volver, alAbrirCopia }: Props) {
   const [nombre, setNombre] = useState("");
   const [error, setError] = useState("");
-  const [abierto, setAbierto] = useState<number | null>(null);
+  const [abierto, setAbierto] = useState<string | null>(null);
   const { pedir, explicarIphone } = useInstalar();
-  const activos = jugadores.filter((j) => j.activo);
+  const activos = libreta.jugadores.filter((j) => j.activo);
   const editado = activos.find((j) => j.id === abierto);
 
-  async function hacer(metodo: string, ruta: string, datos?: unknown): Promise<boolean> {
+  function hacer(nueva: () => Libreta): boolean {
     setError("");
     try {
-      alCambiar(await api<Jugador[]>(metodo, ruta, datos));
+      cambiar(nueva());
       return true;
     } catch (x) {
       setError(mensaje(x));
@@ -36,9 +39,9 @@ export function Jugadores({ jugadores, alCambiar, volver }: Props) {
       <p className="text-white">
         Pon a cada uno como se le llama en la mesa. Hacen falta al menos cuatro, y marcar quién lleva la libreta.
       </p>
-      <form className="flex gap-2" onSubmit={async (e) => {
+      <form className="flex gap-2" onSubmit={(e) => {
         e.preventDefault();
-        if (nombre.trim() && (await hacer("POST", "jugadores", { nombre }))) setNombre("");
+        if (nombre.trim() && hacer(() => anadirJugador(libreta, nombre))) setNombre("");
       }}>
         <input value={nombre} onChange={(e) => setNombre(e.target.value)} aria-label="Nombre del jugador"
           placeholder="Nombre o mote" maxLength={30} autoCapitalize="words" autoComplete="off"
@@ -66,38 +69,49 @@ export function Jugadores({ jugadores, alCambiar, volver }: Props) {
           <p className="mb-3 text-lapiz">Al decir «hemos ganado», la app sabrá que es su pareja.</p>
           <div className="grid grid-cols-2 gap-2">
             {activos.map((j) => (
-              <Boton key={j.id} tono="claro" onClick={() => hacer("PATCH", `jugadores/${j.id}`, { soy_yo: true })}>{j.nombre}</Boton>
+              <Boton key={j.id} tono="claro" onClick={() => hacer(() => llevaLaLibreta(libreta, j.id))}>{j.nombre}</Boton>
             ))}
           </div>
         </div>
       )}
       {volver && <Boton tono="oro" onClick={volver}>Listo</Boton>}
+      <section className="space-y-3 rounded-2xl bg-white p-4">
+        <h2 className="font-carta text-xl font-bold">Copia de los datos</h2>
+        {libreta.partidas.length > 0 ? (
+          <>
+            <p>
+              Las partidas solo están en este móvil. Envía una copia para no perderlas, o para que otra persona las vea
+              en su Libreta de mus.
+            </p>
+            <BotonEnviar libreta={libreta} />
+          </>
+        ) : <p>¿Te han pasado una copia? Guárdala en el móvil y ábrela aquí.</p>}
+        <AbrirCopia libreta={libreta} alAbrir={alAbrirCopia} />
+      </section>
       {pedir && <Boton tono="tapete" onClick={pedir}>Instalar en este móvil</Boton>}
       {explicarIphone && (
         <p className="text-white">Para instalarla: en Safari, pulsa Compartir y luego «Añadir a pantalla de inicio».</p>
       )}
       {editado && (
-        <Cambiar key={editado.id} j={editado} error={error} hacer={hacer} cerrar={() => setAbierto(null)} />
+        <Cambiar key={editado.id} j={editado} libreta={libreta} error={error} hacer={hacer} cerrar={() => setAbierto(null)} />
       )}
     </div>
   );
 }
 
-function Cambiar({ j, error, hacer, cerrar }: {
-  j: Jugador; error: string; cerrar: () => void;
-  hacer: (metodo: string, ruta: string, datos?: unknown) => Promise<boolean>;
+function Cambiar({ j, libreta, error, hacer, cerrar }: {
+  j: Jugador; libreta: Libreta; error: string; cerrar: () => void; hacer: (nueva: () => Libreta) => boolean;
 }) {
   const [nombre, setNombre] = useState(j.nombre);
   const [alias, setAlias] = useState(j.alias.join(", "));
   const [quitar, setQuitar] = useState(false);
-  const ruta = `jugadores/${j.id}`;
   const campo = "mt-1 min-h-14 w-full rounded-xl border-2 border-raya px-3 text-xl font-normal";
   return (
     <Panel titulo={j.nombre} cerrar={cerrar}>
-      <form className="space-y-4" onSubmit={async (e) => {
+      <form className="space-y-4" onSubmit={(e) => {
         e.preventDefault();
         const lista = alias.split(",").map((t) => t.trim()).filter(Boolean);
-        if (await hacer("PATCH", ruta, { nombre, alias: lista })) cerrar();
+        if (hacer(() => cambiarJugador(libreta, j.id, { nombre, alias: lista }))) cerrar();
       }}>
         {error && <Aviso>{error}</Aviso>}
         <label className="block font-bold">Nombre
@@ -108,13 +122,13 @@ function Cambiar({ j, error, hacer, cerrar }: {
           <span className="font-normal text-lapiz">Separa los motes con comas. Aquí se guardan también los nombres que el teléfono oyó mal y corregiste.</span>
         </label>
         <Boton type="submit">Guardar</Boton>
-        {!j.soy_yo && <Boton tono="claro" onClick={async () => { if (await hacer("PATCH", ruta, { soy_yo: true })) cerrar(); }}>Es quien lleva la libreta</Boton>}
+        {!j.soy_yo && <Boton tono="claro" onClick={() => { if (hacer(() => llevaLaLibreta(libreta, j.id))) cerrar(); }}>Es quien lleva la libreta</Boton>}
         {quitar ? (
           <>
             <p>Dejará de salir para apuntar partidas. Las que ya jugó se conservan.</p>
             <div className="grid grid-cols-2 gap-3">
               <Boton tono="claro" onClick={() => setQuitar(false)}>No quitar</Boton>
-              <Boton tono="rojo" onClick={async () => { if (await hacer("DELETE", ruta)) cerrar(); }}>Sí, quitar</Boton>
+              <Boton tono="rojo" onClick={() => { if (hacer(() => quitarJugador(libreta, j.id))) cerrar(); }}>Sí, quitar</Boton>
             </div>
           </>
         ) : <Boton tono="claro" className="text-copa!" onClick={() => setQuitar(true)}>Quitar jugador</Boton>}

@@ -1,27 +1,5 @@
 import type { Borrador, Lado, Partida } from "./tipos";
 
-export class ErrorApi extends Error {
-  constructor(public codigo: number, mensaje: string) {
-    super(mensaje);
-  }
-}
-
-export async function api<T>(metodo: string, ruta: string, datos?: unknown): Promise<T> {
-  let r: Response;
-  try {
-    r = await fetch("/api/" + ruta, {
-      method: metodo,
-      headers: datos ? { "Content-Type": "application/json" } : undefined,
-      body: datos ? JSON.stringify(datos) : undefined,
-    });
-  } catch {
-    throw new ErrorApi(0, "No hay conexión. Prueba otra vez en un momento; no se ha perdido nada.");
-  }
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new ErrorApi(r.status, d.error ?? "Algo ha fallado. Prueba otra vez.");
-  return d as T;
-}
-
 export const mensaje = (e: unknown) => (e instanceof Error ? e.message : "Algo ha fallado. Prueba otra vez.");
 
 const dos = (n: number) => String(n).padStart(2, "0");
@@ -55,11 +33,6 @@ export const aBorrador = (p: Partida): Borrador => ({
   ...p,
   a: p.a.map((id) => ({ id, oido: null })),
   b: p.b.map((id) => ({ id, oido: null })),
-});
-
-export const aEnvio = (b: Borrador) => ({
-  a: b.a.map((h) => h.id), b: b.b.map((h) => h.id),
-  puntos_a: b.puntos_a, puntos_b: b.puntos_b, ganador: b.ganador,
 });
 
 /** Lo que falta para poder guardar, o null si está completa. */

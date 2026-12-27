@@ -13,9 +13,9 @@ const clave = (l: Lado) => (l === "a" ? "puntos_a" : "puntos_b");
 
 export function EditorPartida({ partida, jugadores, cambiar }: Props) {
   const [sitio, setSitio] = useState<{ lado: Lado; i: number } | null>(null);
-  const nombre = (id: number | null) => jugadores.find((j) => j.id === id)?.nombre;
+  const nombre = (id: string | null) => jugadores.find((j) => j.id === id)?.nombre;
 
-  function sentar(id: number) {
+  function sentar(id: string) {
     if (!sitio) return;
     const p: Borrador = { ...partida, a: [...partida.a], b: [...partida.b] };
     const aqui = p[sitio.lado][sitio.i]!;

@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { RecordarCopia } from "./Copia";
 import { EditorPartida } from "./EditorPartida";
+import { interpretar } from "./interprete";
 import { Aviso, Boton, Naipe } from "./piezas";
-import type { Borrador, Jugador } from "./tipos";
-import { aEnvio, api, falta, fechaBonita, hoy, mensaje, vacia, veces } from "./util";
+import type { Borrador, Libreta } from "./tipos";
+import { falta, fechaBonita, hoy, mensaje, vacia, veces } from "./util";
 import { hayVoz, useVoz } from "./voz";
 
 interface Estado {
@@ -10,15 +12,13 @@ interface Estado {
   texto: string;
   fecha: string;
   partidas: Borrador[];
-  envio: string;
 }
 
 const nuevo = (): Estado => ({
   paso: "inicio", texto: "", fecha: hoy(), partidas: [],
-  envio: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
 });
 
-// Lo que está a medias sobrevive a cerrar la página o a quedarse sin cobertura.
+// Lo que está a medias sobrevive a cerrar la app.
 const LUGAR = "mus-a-medias";
 function recuperar(): Estado {
   try {
@@ -38,10 +38,12 @@ function Micro() {
   );
 }
 
-export function Apuntar({ jugadores, verEstadisticas }: { jugadores: Jugador[]; verEstadisticas: () => void }) {
+export function Apuntar({ libreta, alGuardar, verEstadisticas }: {
+  libreta: Libreta; alGuardar: (fecha: string, partidas: Borrador[]) => void; verEstadisticas: () => void;
+}) {
+  const { jugadores } = libreta;
   const [e, setE] = useState(recuperar);
   const [error, setError] = useState("");
-  const [ocupado, setOcupado] = useState(false);
   const poner = (c: Partial<Estado>) => setE((x) => ({ ...x, ...c }));
   const voz = useVoz(setError);
 
@@ -52,40 +54,20 @@ export function Apuntar({ jugadores, verEstadisticas }: { jugadores: Jugador[]; 
   }, [e]);
   useEffect(() => { window.scrollTo(0, 0); }, [e.paso]);
 
-  async function entender(texto: string) {
+  function entender(texto: string) {
     if (!texto.trim()) return setError("No he oído nada. Prueba otra vez, un poco más cerca del teléfono.");
-    poner({ texto });
-    setError("");
-    setOcupado(true);
-    try {
-      const r = await api<{ fecha: string; partidas: Borrador[] }>("POST", "interpretar", { texto, hoy: hoy() });
-      if (r.partidas.length) poner({ ...r, paso: "revisar" });
-      else {
-        poner({ paso: "escribir" });
-        setError("No he encontrado ninguna partida en la frase. Corrígela aquí o vuelve a hablar.");
-      }
-    } catch (x) {
-      poner({ paso: "escribir" });
-      setError(mensaje(x));
-    } finally {
-      setOcupado(false);
-    }
+    const r = interpretar(texto, jugadores.filter((j) => j.activo), hoy());
+    setError(r.partidas.length ? "" : "No he encontrado ninguna partida en la frase. Corrígela aquí o vuelve a hablar.");
+    poner(r.partidas.length ? { ...r, texto, paso: "revisar" } : { texto, paso: "escribir" });
   }
 
-  async function guardar() {
+  function guardar() {
     setError("");
-    setOcupado(true);
-    const correcciones = e.partidas.flatMap((p) => [...p.a, ...p.b])
-      .filter((h) => h.oido && h.oido !== "yo" && h.id !== null);
     try {
-      await api("POST", "partidas", {
-        fecha: e.fecha, envio: e.envio, correcciones, partidas: e.partidas.map(aEnvio),
-      });
+      alGuardar(e.fecha, e.partidas);
       poner({ paso: "guardado" });
     } catch (x) {
       setError(mensaje(x));
-    } finally {
-      setOcupado(false);
     }
   }
 
@@ -119,9 +101,6 @@ export function Apuntar({ jugadores, verEstadisticas }: { jugadores: Jugador[]; 
       </div>
     );
 
-  if (ocupado && e.paso !== "revisar")
-    return <p role="status" className="pt-24 text-center font-carta text-2xl font-bold text-white">Un momento…</p>;
-
   if (e.paso === "guardado")
     return (
       <div className="flex flex-1 flex-col gap-6 pt-6">
@@ -134,6 +113,7 @@ export function Apuntar({ jugadores, verEstadisticas }: { jugadores: Jugador[]; 
             <p className="text-lapiz">{fechaBonita(e.fecha)}</p>
           </div>
         </Naipe>
+        <RecordarCopia libreta={libreta} />
         <Boton tono="oro" onClick={verEstadisticas}>Ver estadísticas</Boton>
         <Boton tono="tapete" onClick={empezarDeNuevo}>Apuntar más</Boton>
       </div>
@@ -176,8 +156,8 @@ export function Apuntar({ jugadores, verEstadisticas }: { jugadores: Jugador[]; 
           poner({ partidas: [...e.partidas, u ? { ...u, puntos_a: null, puntos_b: null, ganador: null } : vacia()] });
         }}>Añadir otra partida</Boton>
         {error && <Aviso>{error}</Aviso>}
-        <Boton tono="oro" className="min-h-16 text-xl" disabled={ocupado || pendiente >= 0} onClick={guardar}>
-          {ocupado ? "Guardando…" : pendiente >= 0 ? `Partida ${pendiente + 1}: ${falta(e.partidas[pendiente]!)?.toLowerCase()}` : "Guardar"}
+        <Boton tono="oro" className="min-h-16 text-xl" disabled={pendiente >= 0} onClick={guardar}>
+          {pendiente >= 0 ? `Partida ${pendiente + 1}: ${falta(e.partidas[pendiente]!)?.toLowerCase()}` : "Guardar"}
         </Boton>
         <Boton tono="tapete" onClick={empezarDeNuevo}>Empezar de nuevo</Boton>
       </div>

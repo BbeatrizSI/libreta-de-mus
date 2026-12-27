@@ -1,4 +1,4 @@
-// Compila la web a ../backend/estatico, que es lo que sirve el Python.
+// Compila la web a dist/, que se puede subir a cualquier alojamiento de páginas estáticas.
 // `npm run build` una vez; `npm run dev` recompila al guardar (recarga el navegador a mano).
 import { cp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -8,7 +8,7 @@ import { compile } from "tailwindcss";
 
 const require = createRequire(import.meta.url);
 const raiz = import.meta.dirname;
-const salida = join(raiz, "../backend/estatico");
+const salida = join(raiz, "dist");
 const vigilar = process.argv.includes("--watch");
 
 async function estilos() {
